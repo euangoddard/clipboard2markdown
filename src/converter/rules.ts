@@ -18,19 +18,78 @@ export interface LegacyRule {
 }
 
 const BLOCK_ELEMENTS = new Set([
-  'ADDRESS', 'ARTICLE', 'ASIDE', 'AUDIO', 'BLOCKQUOTE', 'BODY', 'CANVAS', 'CENTER', 'DD', 'DIR',
-  'DIV', 'DL', 'DT', 'FIELDSET', 'FIGCAPTION', 'FIGURE', 'FOOTER', 'FORM', 'FRAMESET', 'H1', 'H2',
-  'H3', 'H4', 'H5', 'H6', 'HEADER', 'HGROUP', 'HR', 'HTML', 'ISINDEX', 'LI', 'MAIN', 'MENU', 'NAV',
-  'NOFRAMES', 'NOSCRIPT', 'OL', 'OUTPUT', 'P', 'PRE', 'SECTION', 'TABLE', 'TBODY', 'TD', 'TFOOT',
-  'TH', 'THEAD', 'TR', 'UL',
+  'ADDRESS',
+  'ARTICLE',
+  'ASIDE',
+  'AUDIO',
+  'BLOCKQUOTE',
+  'BODY',
+  'CANVAS',
+  'CENTER',
+  'DD',
+  'DIR',
+  'DIV',
+  'DL',
+  'DT',
+  'FIELDSET',
+  'FIGCAPTION',
+  'FIGURE',
+  'FOOTER',
+  'FORM',
+  'FRAMESET',
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+  'HEADER',
+  'HGROUP',
+  'HR',
+  'HTML',
+  'ISINDEX',
+  'LI',
+  'MAIN',
+  'MENU',
+  'NAV',
+  'NOFRAMES',
+  'NOSCRIPT',
+  'OL',
+  'OUTPUT',
+  'P',
+  'PRE',
+  'SECTION',
+  'TABLE',
+  'TBODY',
+  'TD',
+  'TFOOT',
+  'TH',
+  'THEAD',
+  'TR',
+  'UL',
 ]);
 
 const VOID_ELEMENTS = new Set([
-  'AREA', 'BASE', 'BR', 'COL', 'COMMAND', 'EMBED', 'HR', 'IMG', 'INPUT', 'KEYGEN', 'LINK', 'META',
-  'PARAM', 'SOURCE', 'TRACK', 'WBR',
+  'AREA',
+  'BASE',
+  'BR',
+  'COL',
+  'COMMAND',
+  'EMBED',
+  'HR',
+  'IMG',
+  'INPUT',
+  'KEYGEN',
+  'LINK',
+  'META',
+  'PARAM',
+  'SOURCE',
+  'TRACK',
+  'WBR',
 ]);
 
-export const isBlock = (node: Node): boolean => BLOCK_ELEMENTS.has(node.nodeName);
+export const isBlock = (node: Node): boolean =>
+  BLOCK_ELEMENTS.has(node.nodeName);
 export const isVoid = (node: Node): boolean => VOID_ELEMENTS.has(node.nodeName);
 
 /**
@@ -40,7 +99,9 @@ export const isVoid = (node: Node): boolean => VOID_ELEMENTS.has(node.nodeName);
  * VAR, …) is kept. Reproduced exactly.
  */
 export function isLegacyBlank(node: HTMLElement, content: string): boolean {
-  return !isVoid(node) && !/A|TH|TD/.test(node.nodeName) && /^\s*$/i.test(content);
+  return (
+    !isVoid(node) && !/A|TH|TD/.test(node.nodeName) && /^\s*$/i.test(content)
+  );
 }
 
 const is =
@@ -60,7 +121,11 @@ const HIGHLIGHT = /highlight highlight-(\S+)/;
 // Pipe tables (GFM and Pandoc)
 // ---------------------------------------------------------------------------
 
-const ALIGNMENT: Record<string, string> = { left: ':--', right: '--:', center: ':-:' };
+const ALIGNMENT: Record<string, string> = {
+  left: ':--',
+  right: '--:',
+  center: ':-:',
+};
 const EMPTY_CELL = '  |';
 
 interface TableLayout {
@@ -73,17 +138,24 @@ const widthOf = (row: HTMLTableRowElement): number =>
   Array.from(row.cells).reduce((width, cell) => width + cell.colSpan, 0);
 
 function makeTableLayout(table: HTMLTableElement): TableLayout {
-  const rows = Array.from(table.querySelectorAll('tr')).filter((row) => row.closest('table') === table);
+  const rows = Array.from(table.querySelectorAll('tr')).filter(
+    (row) => row.closest('table') === table,
+  );
   return {
     headerRow: rows.find((row) => 0 < row.cells.length),
     columnCount: rows.reduce((count, row) => Math.max(count, widthOf(row)), 0),
   };
 }
 
-function makeDelimiterRow(headerRow: HTMLTableRowElement, columnCount: number): string {
+function makeDelimiterRow(
+  headerRow: HTMLTableRowElement,
+  columnCount: number,
+): string {
   const alignments = Array.from(headerRow.cells).flatMap((cell) => {
     const align = cell.getAttribute('align');
-    return Array<string>(cell.colSpan).fill((align && ALIGNMENT[align]) || '---');
+    return Array<string>(cell.colSpan).fill(
+      (align && ALIGNMENT[align]) || '---',
+    );
   });
   while (alignments.length < columnCount) alignments.push('---');
   return '| ' + alignments.join(' | ') + ' |';
@@ -131,17 +203,35 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
   const pandocRules: LegacyRule[] = [
     { key: 'pandocH1', filter: is('H1'), replacement: setextHeading('=') },
     { key: 'pandocH2', filter: is('H2'), replacement: setextHeading('-') },
-    { key: 'superscript', filter: is('SUP'), replacement: (c) => '^' + c + '^' },
+    {
+      key: 'superscript',
+      filter: is('SUP'),
+      replacement: (c) => '^' + c + '^',
+    },
     { key: 'subscript', filter: is('SUB'), replacement: (c) => '~' + c + '~' },
-    { key: 'pandocLineBreak', filter: is('BR'), replacement: () => '\\' + lineBreak },
-    { key: 'pandocRule', filter: is('HR'), replacement: () => '\n\n* * * * *\n\n' },
-    { key: 'emphasis', filter: is('EM', 'I', 'CITE', 'VAR'), replacement: (c) => '*' + c + '*' },
+    {
+      key: 'pandocLineBreak',
+      filter: is('BR'),
+      replacement: () => '\\' + lineBreak,
+    },
+    {
+      key: 'pandocRule',
+      filter: is('HR'),
+      replacement: () => '\n\n* * * * *\n\n',
+    },
+    {
+      key: 'emphasis',
+      filter: is('EM', 'I', 'CITE', 'VAR'),
+      replacement: (c) => '*' + c + '*',
+    },
     {
       key: 'inlineCode',
       filter: (node) => {
         const hasSiblings = node.previousSibling || node.nextSibling;
         const isCodeBlock = node.parentNode!.nodeName === 'PRE' && !hasSiblings;
-        return ['CODE', 'KBD', 'SAMP', 'TT'].includes(node.nodeName) && !isCodeBlock;
+        return (
+          ['CODE', 'KBD', 'SAMP', 'TT'].includes(node.nodeName) && !isCodeBlock
+        );
       },
       replacement: (c) => '`' + c + '`',
     },
@@ -160,13 +250,16 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
       key: 'listItem',
       filter: is('LI'),
       replacement: (content, node) => {
-        const body = restoreLineBreaks(content).replace(/^\s+/, '').replace(/\n/gm, '\n    ');
+        const body = restoreLineBreaks(content)
+          .replace(/^\s+/, '')
+          .replace(/\n/gm, '\n    ');
         const parent = node.parentNode as HTMLElement;
         const prefix = /ol/i.test(parent.nodeName)
           ? (indexIn(parent.children, node) + 1 + '. ').padEnd(4, ' ')
           : '-   ';
         // The original list converter joined sibling items with a newline.
-        const separator = /^(UL|OL)$/.test(parent.nodeName) && node.nextSibling ? '\n' : '';
+        const separator =
+          /^(UL|OL)$/.test(parent.nodeName) && node.nextSibling ? '\n' : '';
         return prefix + body + separator;
       },
     },
@@ -176,11 +269,18 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
   // 2. GitHub Flavoured Markdown rules
   // ---------------------------------------------------------------------------
   const gfmRules: LegacyRule[] = [
-    { key: 'strikethrough', filter: is('DEL', 'S', 'STRIKE'), replacement: (c) => '~~' + c + '~~' },
+    {
+      key: 'strikethrough',
+      filter: is('DEL', 'S', 'STRIKE'),
+      replacement: (c) => '~~' + c + '~~',
+    },
     {
       key: 'taskListCheckbox',
-      filter: (node) => (node as HTMLInputElement).type === 'checkbox' && node.parentNode!.nodeName === 'LI',
-      replacement: (_c, node) => ((node as HTMLInputElement).checked ? '[x]' : '[ ]') + ' ',
+      filter: (node) =>
+        (node as HTMLInputElement).type === 'checkbox' &&
+        node.parentNode!.nodeName === 'LI',
+      replacement: (_c, node) =>
+        ((node as HTMLInputElement).checked ? '[x]' : '[ ]') + ' ',
     },
     {
       key: 'tableCell',
@@ -188,7 +288,12 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
       replacement: (content, node) => {
         const cell = node as HTMLTableCellElement;
         const prefix = cell.cellIndex === 0 ? '| ' : ' ';
-        return prefix + toCellText(content) + ' |' + EMPTY_CELL.repeat(cell.colSpan - 1);
+        return (
+          prefix +
+          toCellText(content) +
+          ' |' +
+          EMPTY_CELL.repeat(cell.colSpan - 1)
+        );
       },
     },
     {
@@ -200,15 +305,29 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
         if (!table) return '\n' + content;
         const { headerRow, columnCount } = layoutOf(table);
         const line = content + EMPTY_CELL.repeat(columnCount - widthOf(row));
-        return '\n' + line + (row === headerRow ? '\n' + makeDelimiterRow(row, columnCount) : '');
+        return (
+          '\n' +
+          line +
+          (row === headerRow ? '\n' + makeDelimiterRow(row, columnCount) : '')
+        );
       },
     },
-    { key: 'table', filter: is('TABLE'), replacement: (c) => '\n\n' + c + '\n\n' },
-    { key: 'tableSection', filter: is('THEAD', 'TBODY', 'TFOOT'), replacement: (c) => c },
+    {
+      key: 'table',
+      filter: is('TABLE'),
+      replacement: (c) => '\n\n' + c + '\n\n',
+    },
+    {
+      key: 'tableSection',
+      filter: is('THEAD', 'TBODY', 'TFOOT'),
+      replacement: (c) => c,
+    },
     {
       key: 'fencedCodeBlock',
-      filter: (node) => node.nodeName === 'PRE' && node.firstChild?.nodeName === 'CODE',
-      replacement: (_c, node) => '\n\n```\n' + node.firstChild!.textContent + '\n```\n\n',
+      filter: (node) =>
+        node.nodeName === 'PRE' && node.firstChild?.nodeName === 'CODE',
+      replacement: (_c, node) =>
+        '\n\n```\n' + node.firstChild!.textContent + '\n```\n\n',
     },
     {
       key: 'highlightedCodeBlock',
@@ -217,13 +336,16 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
         node.parentNode!.nodeName === 'DIV' &&
         HIGHLIGHT.test((node.parentNode as HTMLElement).className),
       replacement: (_c, node) => {
-        const language = (node.parentNode as HTMLElement).className.match(HIGHLIGHT)![1];
+        const language = (node.parentNode as HTMLElement).className.match(
+          HIGHLIGHT,
+        )![1];
         return '\n\n```' + language + '\n' + node.textContent + '\n```\n\n';
       },
     },
     {
       key: 'highlightWrapper',
-      filter: (node) => node.nodeName === 'DIV' && HIGHLIGHT.test(node.className),
+      filter: (node) =>
+        node.nodeName === 'DIV' && HIGHLIGHT.test(node.className),
       replacement: (c) => '\n\n' + c + '\n\n',
     },
   ];
@@ -232,13 +354,22 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
   // 3. Core Markdown rules
   // ---------------------------------------------------------------------------
   const markdownRules: LegacyRule[] = [
-    { key: 'paragraph', filter: is('P'), replacement: (c) => '\n\n' + c + '\n\n' },
+    {
+      key: 'paragraph',
+      filter: is('P'),
+      replacement: (c) => '\n\n' + c + '\n\n',
+    },
     {
       key: 'atxHeading',
       filter: is('H3', 'H4', 'H5', 'H6'),
-      replacement: (c, node) => '\n\n' + '#'.repeat(Number(node.nodeName.charAt(1))) + ' ' + c + '\n\n',
+      replacement: (c, node) =>
+        '\n\n' + '#'.repeat(Number(node.nodeName.charAt(1))) + ' ' + c + '\n\n',
     },
-    { key: 'strong', filter: is('STRONG', 'B'), replacement: (c) => '**' + c + '**' },
+    {
+      key: 'strong',
+      filter: is('STRONG', 'B'),
+      replacement: (c) => '**' + c + '**',
+    },
     {
       key: 'image',
       filter: is('IMG'),
@@ -253,7 +384,10 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
       key: 'blockquote',
       filter: is('BLOCKQUOTE'),
       replacement: (content) => {
-        const quoted = restoreLineBreaks(content).trim().replace(/\n{3,}/g, '\n\n').replace(/^/gm, '> ');
+        const quoted = restoreLineBreaks(content)
+          .trim()
+          .replace(/\n{3,}/g, '\n\n')
+          .replace(/^/gm, '> ');
         return '\n\n' + quoted + '\n\n';
       },
     },
@@ -278,7 +412,10 @@ export function createRules(lineBreak: string): readonly LegacyRule[] {
   return [...pandocRules, ...gfmRules, ...markdownRules, ...fallbackRules];
 }
 
-export function ruleFor(rules: readonly LegacyRule[], node: HTMLElement): LegacyRule {
+export function ruleFor(
+  rules: readonly LegacyRule[],
+  node: HTMLElement,
+): LegacyRule {
   // The final fallback matches everything, so this always succeeds.
   return rules.find((rule) => rule.filter(node))!;
 }

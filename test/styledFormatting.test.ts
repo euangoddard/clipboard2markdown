@@ -22,7 +22,9 @@ describe('pastes from editors that style formatting inline', () => {
       '<span style="font-size:11pt;font-family:Arial,sans-serif;font-weight:700;font-style:italic;">Both</span>' +
       '<span style="font-size:11pt;font-family:Arial,sans-serif;font-weight:400;font-style:normal;"> plain</span>' +
       '</p></b>';
-    expect(convert(html)).toBe('details *for* **bold** the writer\n\n***Both*** plain');
+    expect(convert(html)).toBe(
+      'details *for* **bold** the writer\n\n***Both*** plain',
+    );
   });
 
   it('converts OneNote', () => {
@@ -58,7 +60,9 @@ describe('font-weight', () => {
     ['lighter', 'x'],
     ['inherit', 'x'],
   ])('font-weight: %s on a <span> gives %j', (fontWeight, markdown) => {
-    expect(convert(`<span style="font-weight: ${fontWeight}">x</span>`)).toBe(markdown);
+    expect(convert(`<span style="font-weight: ${fontWeight}">x</span>`)).toBe(
+      markdown,
+    );
   });
 
   it.each([
@@ -79,7 +83,9 @@ describe('font-style', () => {
     ['normal', 'x'],
     ['inherit', 'x'],
   ])('font-style: %s on a <span> gives %j', (fontStyle, markdown) => {
-    expect(convert(`<span style="font-style: ${fontStyle}">x</span>`)).toBe(markdown);
+    expect(convert(`<span style="font-style: ${fontStyle}">x</span>`)).toBe(
+      markdown,
+    );
   });
 
   it.each([
@@ -93,12 +99,28 @@ describe('font-style', () => {
 
 describe('combined formatting', () => {
   it.each([
-    ['both styles on one element', '<span style="font-weight: bold; font-style: italic">x</span>', '***x***'],
-    ['the font shorthand', '<span style="font: italic bold 12px Arial">x</span>', '***x***'],
+    [
+      'both styles on one element',
+      '<span style="font-weight: bold; font-style: italic">x</span>',
+      '***x***',
+    ],
+    [
+      'the font shorthand',
+      '<span style="font: italic bold 12px Arial">x</span>',
+      '***x***',
+    ],
     ['italic style on <b>', '<b style="font-style: italic">x</b>', '***x***'],
     ['bold style on <i>', '<i style="font-weight: bold">x</i>', '***x***'],
-    ['<b> cancelled, italic kept', '<b style="font-weight: normal; font-style: italic">x</b>', '*x*'],
-    ['styled bold link', '<a href="https://example.com/" style="font-weight: bold">link</a>', '**[link](https://example.com/)**'],
+    [
+      '<b> cancelled, italic kept',
+      '<b style="font-weight: normal; font-style: italic">x</b>',
+      '*x*',
+    ],
+    [
+      'styled bold link',
+      '<a href="https://example.com/" style="font-weight: bold">link</a>',
+      '**[link](https://example.com/)**',
+    ],
   ])('%s', (_name, html, markdown) => {
     expect(convert(html)).toBe(markdown);
   });
@@ -106,31 +128,67 @@ describe('combined formatting', () => {
 
 describe('no duplicate markers', () => {
   it.each([
-    ['styled bold inside <b>', '<b><span style="font-weight: bold">x</span></b>', '**x**'],
+    [
+      'styled bold inside <b>',
+      '<b><span style="font-weight: bold">x</span></b>',
+      '**x**',
+    ],
     ['bold style on <b>', '<b style="font-weight: bold">x</b>', '**x**'],
-    ['styled bold inside styled bold', '<span style="font-weight: bold">a <span style="font-weight: 700">b</span></span>', '**a b**'],
-    ['styled italic inside <em>', '<em>a <span style="font-style: italic">b</span></em>', '*a b*'],
+    [
+      'styled bold inside styled bold',
+      '<span style="font-weight: bold">a <span style="font-weight: 700">b</span></span>',
+      '**a b**',
+    ],
+    [
+      'styled italic inside <em>',
+      '<em>a <span style="font-style: italic">b</span></em>',
+      '*a b*',
+    ],
   ])('%s', (_name, html, markdown) => {
     expect(convert(html)).toBe(markdown);
   });
 
   it.each([
-    ['bold runs', '<span style="font-weight: 700">foo</span><span style="font-weight: 700; color: red">bar</span>', '**foobar**'],
-    ['bold italic runs', '<span style="font-weight: 700; font-style: italic">foo</span><span style="font-weight: 700; font-style: italic">bar</span>', '***foobar***'],
-    ['bold then bold italic', '<span style="font-weight: 700">foo</span><span style="font-weight: 700; font-style: italic">bar</span>', '**foo*bar***'],
+    [
+      'bold runs',
+      '<span style="font-weight: 700">foo</span><span style="font-weight: 700; color: red">bar</span>',
+      '**foobar**',
+    ],
+    [
+      'bold italic runs',
+      '<span style="font-weight: 700; font-style: italic">foo</span><span style="font-weight: 700; font-style: italic">bar</span>',
+      '***foobar***',
+    ],
+    [
+      'bold then bold italic',
+      '<span style="font-weight: 700">foo</span><span style="font-weight: 700; font-style: italic">bar</span>',
+      '**foo*bar***',
+    ],
   ])('merges adjacent %s', (_name, html, markdown) => {
     expect(convert(html)).toBe(markdown);
   });
 
   it('keeps runs separated by text apart', () => {
-    expect(convert('<span style="font-weight: 700">foo</span> <span style="font-weight: 700">bar</span>')).toBe('**foo** **bar**');
+    expect(
+      convert(
+        '<span style="font-weight: 700">foo</span> <span style="font-weight: 700">bar</span>',
+      ),
+    ).toBe('**foo** **bar**');
   });
 });
 
 describe('whitespace at the edges of styled elements', () => {
   it.each([
-    ['leading and trailing spaces', 'a<span style="font-weight: bold"> b </span>c', 'a **b** c'],
-    ['trailing space', 'a<span style="font-style: italic">b </span>c', 'a*b* c'],
+    [
+      'leading and trailing spaces',
+      'a<span style="font-weight: bold"> b </span>c',
+      'a **b** c',
+    ],
+    [
+      'trailing space',
+      'a<span style="font-style: italic">b </span>c',
+      'a*b* c',
+    ],
     ['whitespace only', 'a<span style="font-weight: bold"> </span>b', 'a b'],
   ])('keeps %s outside the markers', (_name, html, markdown) => {
     expect(convert(html)).toBe(markdown);
@@ -139,9 +197,17 @@ describe('whitespace at the edges of styled elements', () => {
 
 describe('styles that are not converted', () => {
   it.each([
-    ['inside preformatted text', '<pre><code><span style="font-weight: bold">x</span></code></pre>', '```\nx\n```'],
+    [
+      'inside preformatted text',
+      '<pre><code><span style="font-weight: bold">x</span></code></pre>',
+      '```\nx\n```',
+    ],
     ['on a block element', '<p style="font-weight: bold">x</p>', 'x'],
-    ['cancelling an ancestor’s bold', '<b>a <span style="font-weight: normal">b</span></b>', '**a b**'],
+    [
+      'cancelling an ancestor’s bold',
+      '<b>a <span style="font-weight: normal">b</span></b>',
+      '**a b**',
+    ],
   ])('%s', (_name, html, markdown) => {
     expect(convert(html)).toBe(markdown);
   });

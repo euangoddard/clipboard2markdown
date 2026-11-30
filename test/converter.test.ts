@@ -28,11 +28,17 @@ describe('headings', () => {
   });
 
   it('renders <h3>–<h6> as ATX headings', () => {
-    expectConversion('<h3>Three</h3><h4>Four</h4><h5>Five</h5><h6>Six</h6>', '### Three\n\n#### Four\n\n##### Five\n\n###### Six');
+    expectConversion(
+      '<h3>Three</h3><h4>Four</h4><h5>Five</h5><h6>Six</h6>',
+      '### Three\n\n#### Four\n\n##### Five\n\n###### Six',
+    );
   });
 
   it('sizes the setext underline to the converted heading text', () => {
-    expectConversion('<h1>Hello <em>big</em> world</h1>', 'Hello *big* world\n=================');
+    expectConversion(
+      '<h1>Hello <em>big</em> world</h1>',
+      'Hello *big* world\n=================',
+    );
   });
 
   it('drops empty headings', () => {
@@ -58,7 +64,10 @@ describe('paragraphs, whitespace and line breaks', () => {
   });
 
   it('collapses runs of whitespace, as a browser would render them', () => {
-    expectConversion('<p>  lots   of\n\n spaces\tand\ttabs  </p>', 'lots of spaces and tabs');
+    expectConversion(
+      '<p>  lots   of\n\n spaces\tand\ttabs  </p>',
+      'lots of spaces and tabs',
+    );
   });
 
   it('passes plain text through unchanged', () => {
@@ -66,7 +75,10 @@ describe('paragraphs, whitespace and line breaks', () => {
   });
 
   it('handles the <div>-per-line structure produced by pasting plain text', () => {
-    expectConversion('line 1<div>line 2</div><div><br></div><div>line 4</div>', 'line 1\n\nline 2\n\nline 4');
+    expectConversion(
+      'line 1<div>line 2</div><div><br></div><div>line 4</div>',
+      'line 1\n\nline 2\n\nline 4',
+    );
   });
 
   it('returns an empty string for empty or whitespace-only input', () => {
@@ -85,11 +97,17 @@ describe('paragraphs, whitespace and line breaks', () => {
 
 describe('inline formatting', () => {
   it('renders <em>, <i>, <cite> and <var> as *emphasis*', () => {
-    expectConversion('<p><em>em</em> <i>i</i> <cite>cite</cite> <var>var</var></p>', '*em* *i* *cite* *var*');
+    expectConversion(
+      '<p><em>em</em> <i>i</i> <cite>cite</cite> <var>var</var></p>',
+      '*em* *i* *cite* *var*',
+    );
   });
 
   it('renders <strong> and <b> as **strong**', () => {
-    expectConversion('<p><strong>strong</strong> and <b>b</b></p>', '**strong** and **b**');
+    expectConversion(
+      '<p><strong>strong</strong> and <b>b</b></p>',
+      '**strong** and **b**',
+    );
   });
 
   it('nests emphasis inside strong', () => {
@@ -101,15 +119,24 @@ describe('inline formatting', () => {
   });
 
   it('renders <del>, <s> and <strike> as ~~strikethrough~~', () => {
-    expectConversion('<p><del>del</del> <s>s</s> <strike>strike</strike></p>', '~~del~~ ~~s~~ ~~strike~~');
+    expectConversion(
+      '<p><del>del</del> <s>s</s> <strike>strike</strike></p>',
+      '~~del~~ ~~s~~ ~~strike~~',
+    );
   });
 
   it('renders <sup> as ^superscript^ and <sub> as ~subscript~ (Pandoc)', () => {
-    expectConversion('<p>H<sub>2</sub>O and E=mc<sup>2</sup></p>', 'H~2~O and E=mc^2^');
+    expectConversion(
+      '<p>H<sub>2</sub>O and E=mc<sup>2</sup></p>',
+      'H~2~O and E=mc^2^',
+    );
   });
 
   it('renders <code>, <kbd>, <samp> and <tt> as `code`', () => {
-    expectConversion('<p><code>code</code> <kbd>Ctrl</kbd> <samp>out</samp> <tt>tt</tt></p>', '`code` `Ctrl` `out` `tt`');
+    expectConversion(
+      '<p><code>code</code> <kbd>Ctrl</kbd> <samp>out</samp> <tt>tt</tt></p>',
+      '`code` `Ctrl` `out` `tt`',
+    );
   });
 
   it('does not escape Markdown characters in text', () => {
@@ -121,29 +148,47 @@ describe('inline formatting', () => {
   });
 
   it('keeps the content of elements with no Markdown equivalent', () => {
-    expectConversion('<p><mark>marked</mark> <abbr title="x">abbr</abbr> <u>u</u></p>', 'marked abbr u');
+    expectConversion(
+      '<p><mark>marked</mark> <abbr title="x">abbr</abbr> <u>u</u></p>',
+      'marked abbr u',
+    );
   });
 });
 
 describe('links and images', () => {
   it('renders inline links', () => {
-    expectConversion('<p><a href="http://example.com">Example</a></p>', '[Example](http://example.com)');
+    expectConversion(
+      '<p><a href="http://example.com">Example</a></p>',
+      '[Example](http://example.com)',
+    );
   });
 
   it('includes the link title', () => {
-    expectConversion('<a href="http://example.com" title="The title">Example</a>', '[Example](http://example.com "The title")');
+    expectConversion(
+      '<a href="http://example.com" title="The title">Example</a>',
+      '[Example](http://example.com "The title")',
+    );
   });
 
   it('renders a link whose text is its URL as an <autolink>', () => {
-    expectConversion('<a href="http://example.com">http://example.com</a>', '<http://example.com>');
+    expectConversion(
+      '<a href="http://example.com">http://example.com</a>',
+      '<http://example.com>',
+    );
   });
 
   it('renders a mailto: link showing the address as an <autolink>', () => {
-    expectConversion('<a href="mailto:me@example.com">me@example.com</a>', '<me@example.com>');
+    expectConversion(
+      '<a href="mailto:me@example.com">me@example.com</a>',
+      '<me@example.com>',
+    );
   });
 
   it('renders other mailto: links as inline links', () => {
-    expectConversion('<a href="mailto:me@example.com">Email me</a>', '[Email me](mailto:me@example.com)');
+    expectConversion(
+      '<a href="mailto:me@example.com">Email me</a>',
+      '[Email me](mailto:me@example.com)',
+    );
   });
 
   it('keeps just the text of anchors without an href', () => {
@@ -151,11 +196,17 @@ describe('links and images', () => {
   });
 
   it('keeps empty links', () => {
-    expectConversion('<a href="http://example.com"></a>', '[](http://example.com)');
+    expectConversion(
+      '<a href="http://example.com"></a>',
+      '[](http://example.com)',
+    );
   });
 
   it('renders images with alt text and title', () => {
-    expectConversion('<img src="http://example.com/a.png" alt="Alt text">', '![Alt text](http://example.com/a.png)');
+    expectConversion(
+      '<img src="http://example.com/a.png" alt="Alt text">',
+      '![Alt text](http://example.com/a.png)',
+    );
     expectConversion('<img src="a.png" alt="A" title="T">', '![A](a.png "T")');
   });
 
@@ -164,7 +215,10 @@ describe('links and images', () => {
   });
 
   it('renders linked images', () => {
-    expectConversion('<a href="http://x.com"><img src="a.png" alt="A"></a>', '[![A](a.png)](http://x.com)');
+    expectConversion(
+      '<a href="http://x.com"><img src="a.png" alt="A"></a>',
+      '[![A](a.png)](http://x.com)',
+    );
   });
 });
 
@@ -178,8 +232,14 @@ describe('lists', () => {
   });
 
   it('keeps the marker width at four columns for two-digit numbers', () => {
-    const html = '<ol>' + Array.from({ length: 10 }, (_, i) => `<li>item ${i + 1}</li>`).join('') + '</ol>';
-    expect(htmlToMarkdown(html, 'ascii').split('\n').slice(-2)).toEqual(['9.  item 9', '10. item 10']);
+    const html =
+      '<ol>' +
+      Array.from({ length: 10 }, (_, i) => `<li>item ${i + 1}</li>`).join('') +
+      '</ol>';
+    expect(htmlToMarkdown(html, 'ascii').split('\n').slice(-2)).toEqual([
+      '9.  item 9',
+      '10. item 10',
+    ]);
     expectConversion(html, legacy.convert(html));
   });
 
@@ -195,11 +255,17 @@ describe('lists', () => {
   });
 
   it('nests ordered lists inside unordered ones', () => {
-    expectConversion('<ul><li>x<ol><li>a</li><li>b</li></ol></li></ul>', '-   x\n    1.  a\n    2.  b');
+    expectConversion(
+      '<ul><li>x<ol><li>a</li><li>b</li></ol></li></ul>',
+      '-   x\n    1.  a\n    2.  b',
+    );
   });
 
   it('separates a nested list from a preceding line break with a blank line', () => {
-    expectConversion('<ul><li>x<br><ul><li>y</li></ul></li></ul>', '-   x\n\n    -   y');
+    expectConversion(
+      '<ul><li>x<br><ul><li>y</li></ul></li></ul>',
+      '-   x\n\n    -   y',
+    );
   });
 
   it('indents continuation paragraphs inside list items', () => {
@@ -210,7 +276,10 @@ describe('lists', () => {
   });
 
   it('indents hard line breaks inside list items', () => {
-    expectConversion('<ul><li>first<br>second</li></ul>', '-   first\\\n    second');
+    expectConversion(
+      '<ul><li>first<br>second</li></ul>',
+      '-   first\\\n    second',
+    );
   });
 
   it('renders GitHub task list checkboxes', () => {
@@ -227,8 +296,13 @@ describe('lists', () => {
   });
 
   it('escapes text that would otherwise start an ordered list', () => {
-    expectConversion('<p>1. not a list</p><p>2015. A year</p>', '1\\. not a list\n\n2015\\. A year');
-    expect(htmlToMarkdown('<p>3.&nbsp;three</p>', 'typographic')).toBe('3\\.\u00a0three');
+    expectConversion(
+      '<p>1. not a list</p><p>2015. A year</p>',
+      '1\\. not a list\n\n2015\\. A year',
+    );
+    expect(htmlToMarkdown('<p>3.&nbsp;three</p>', 'typographic')).toBe(
+      '3\\.\u00a0three',
+    );
   });
 
   it('does not escape numbers in the middle of a line', () => {
@@ -238,11 +312,17 @@ describe('lists', () => {
 
 describe('block quotes, rules and code', () => {
   it('prefixes block quotes with "> "', () => {
-    expectConversion('<blockquote><p>Quoted</p><p>Second</p></blockquote>', '> Quoted\n>\n> Second');
+    expectConversion(
+      '<blockquote><p>Quoted</p><p>Second</p></blockquote>',
+      '> Quoted\n>\n> Second',
+    );
   });
 
   it('nests block quotes', () => {
-    expectConversion('<blockquote><p>outer</p><blockquote><p>inner</p></blockquote></blockquote>', '> outer\n>\n> > inner');
+    expectConversion(
+      '<blockquote><p>outer</p><blockquote><p>inner</p></blockquote></blockquote>',
+      '> outer\n>\n> > inner',
+    );
   });
 
   it('keeps hard line breaks inside block quotes', () => {
@@ -250,11 +330,17 @@ describe('block quotes, rules and code', () => {
   });
 
   it('renders <hr> as a Pandoc "* * * * *" rule', () => {
-    expectConversion('<p>above</p><hr><p>below</p>', 'above\n\n* * * * *\n\nbelow');
+    expectConversion(
+      '<p>above</p><hr><p>below</p>',
+      'above\n\n* * * * *\n\nbelow',
+    );
   });
 
   it('renders <pre><code> as a fenced code block, preserving whitespace', () => {
-    expectConversion('<pre><code>function x() {\n  return 1;\n}</code></pre>', '```\nfunction x() {\n  return 1;\n}\n```');
+    expectConversion(
+      '<pre><code>function x() {\n  return 1;\n}</code></pre>',
+      '```\nfunction x() {\n  return 1;\n}\n```',
+    );
   });
 
   it('writes ASCII punctuation over the whole document, even in code', () => {
@@ -262,7 +348,10 @@ describe('block quotes, rules and code', () => {
   });
 
   it('keeps <pre> without <code> as preformatted text', () => {
-    expectConversion('<pre>raw   preformatted\n  text</pre>', 'raw   preformatted\n  text');
+    expectConversion(
+      '<pre>raw   preformatted\n  text</pre>',
+      'raw   preformatted\n  text',
+    );
   });
 
   it('treats <code> with siblings inside <pre> as inline code', () => {
@@ -305,27 +394,42 @@ describe('typographic punctuation', () => {
   it.each([
     ['curly quotes and primes', '‘single’ “double” it´s 5″'],
     ['dashes and the minus sign', 'a – b ― c — d − e'],
-    ['the ellipsis and bullet glyphs within a line', 'one • two · three ▪ four…'],
+    [
+      'the ellipsis and bullet glyphs within a line',
+      'one • two · three ▪ four…',
+    ],
   ])('keeps %s', (_, text) => {
     expect(htmlToMarkdown(`<p>${text}</p>`, 'typographic')).toBe(text);
   });
 
   it('keeps it in code', () => {
-    expect(htmlToMarkdown('<pre><code>“a” — b</code></pre>', 'typographic')).toBe('```\n“a” — b\n```');
+    expect(
+      htmlToMarkdown('<pre><code>“a” — b</code></pre>', 'typographic'),
+    ).toBe('```\n“a” — b\n```');
   });
 
   it('turns bullet glyphs that start a line into list markers', () => {
-    expect(htmlToMarkdown('<p>•&nbsp;one — first</p><p>·&nbsp;two</p>', 'typographic')).toBe('-\u00a0one — first\n\n-\u00a0two');
+    expect(
+      htmlToMarkdown(
+        '<p>•&nbsp;one — first</p><p>·&nbsp;two</p>',
+        'typographic',
+      ),
+    ).toBe('-\u00a0one — first\n\n-\u00a0two');
   });
 
   it('keeps no-break spaces', () => {
-    expect(htmlToMarkdown('<p>foo&nbsp;<i>bar</i> 10\u202f000</p>', 'typographic')).toBe('foo\u00a0*bar* 10\u202f000');
+    expect(
+      htmlToMarkdown('<p>foo&nbsp;<i>bar</i> 10\u202f000</p>', 'typographic'),
+    ).toBe('foo\u00a0*bar* 10\u202f000');
   });
 });
 
 describe('ASCII punctuation (Pandoc)', () => {
   it('straightens curly quotes and primes', () => {
-    expectConversion('<p>‘single’ “double” it´s 5″</p>', `'single' "double" it's 5"`);
+    expectConversion(
+      '<p>‘single’ “double” it´s 5″</p>',
+      `'single' "double" it's 5"`,
+    );
   });
 
   it('turns dashes into Pandoc dash sequences', () => {
@@ -339,18 +443,66 @@ describe('ASCII punctuation (Pandoc)', () => {
   // The original kept no-break spaces, which LaTeX may reject, so these are
   // not checked against it.
   it.each([
-    ['between words become spaces', '<p>foo&nbsp;<i>bar</i> baz</p>', 'foo *bar* baz'],
-    ['between digit groups (narrow) become spaces', '<p>10\u202f000</p>', '10 000'],
-    ['in runs collapse like spaces', '<p>a&nbsp;b&nbsp;&nbsp;&nbsp;c</p>', 'a b c'],
-    ['indenting a paragraph are dropped', '<p>a</p><p>&nbsp;&nbsp;&nbsp;&nbsp;b</p>', 'a\n\nb'],
-    ['indenting a line after a line break are dropped', '<p>a<br>&nbsp;&nbsp;&nbsp;&nbsp;b</p>', 'a\\\nb'],
-    ['indenting a paragraph in a list item leave its indentation intact', '<ul><li>one<p>&nbsp;&nbsp;&nbsp;&nbsp;two</p></li></ul>', '-   one\n\n    two'],
-    ['after bullet glyphs become spaces, making a list', '<p>•&nbsp;one</p><p>·&nbsp;two</p>', '- one\n\n- two'],
-    ['after an escaped number become spaces', '<p>3.&nbsp;three</p>', '3\\. three'],
-    ['in a code block become spaces one for one', '<pre><code>if x:\n&nbsp;&nbsp;&nbsp;&nbsp;y&nbsp;&nbsp;= 1</code></pre>', '```\nif x:\n    y  = 1\n```'],
-    ['in a code block in a list item become spaces one for one', '<ul><li><pre><code>a\n&nbsp;&nbsp;b</code></pre></li></ul>', '-   ```\n    a\n      b\n    ```'],
-    ['in inline code become spaces one for one', '<p><code>a&nbsp;&nbsp;b</code></p>', '`a  b`'],
-    ['in preformatted text become spaces one for one', '<pre>a\n&nbsp;&nbsp;b</pre>', 'a\n  b'],
+    [
+      'between words become spaces',
+      '<p>foo&nbsp;<i>bar</i> baz</p>',
+      'foo *bar* baz',
+    ],
+    [
+      'between digit groups (narrow) become spaces',
+      '<p>10\u202f000</p>',
+      '10 000',
+    ],
+    [
+      'in runs collapse like spaces',
+      '<p>a&nbsp;b&nbsp;&nbsp;&nbsp;c</p>',
+      'a b c',
+    ],
+    [
+      'indenting a paragraph are dropped',
+      '<p>a</p><p>&nbsp;&nbsp;&nbsp;&nbsp;b</p>',
+      'a\n\nb',
+    ],
+    [
+      'indenting a line after a line break are dropped',
+      '<p>a<br>&nbsp;&nbsp;&nbsp;&nbsp;b</p>',
+      'a\\\nb',
+    ],
+    [
+      'indenting a paragraph in a list item leave its indentation intact',
+      '<ul><li>one<p>&nbsp;&nbsp;&nbsp;&nbsp;two</p></li></ul>',
+      '-   one\n\n    two',
+    ],
+    [
+      'after bullet glyphs become spaces, making a list',
+      '<p>•&nbsp;one</p><p>·&nbsp;two</p>',
+      '- one\n\n- two',
+    ],
+    [
+      'after an escaped number become spaces',
+      '<p>3.&nbsp;three</p>',
+      '3\\. three',
+    ],
+    [
+      'in a code block become spaces one for one',
+      '<pre><code>if x:\n&nbsp;&nbsp;&nbsp;&nbsp;y&nbsp;&nbsp;= 1</code></pre>',
+      '```\nif x:\n    y  = 1\n```',
+    ],
+    [
+      'in a code block in a list item become spaces one for one',
+      '<ul><li><pre><code>a\n&nbsp;&nbsp;b</code></pre></li></ul>',
+      '-   ```\n    a\n      b\n    ```',
+    ],
+    [
+      'in inline code become spaces one for one',
+      '<p><code>a&nbsp;&nbsp;b</code></p>',
+      '`a  b`',
+    ],
+    [
+      'in preformatted text become spaces one for one',
+      '<pre>a\n&nbsp;&nbsp;b</pre>',
+      'a\n  b',
+    ],
   ])('no-break spaces %s', (_, html, markdown) => {
     expect(htmlToMarkdown(html, 'ascii')).toBe(markdown);
   });
@@ -358,11 +510,17 @@ describe('ASCII punctuation (Pandoc)', () => {
 
 describe('document structure', () => {
   it('flattens structural containers into paragraphs', () => {
-    expectConversion('<div><section><p>deep</p></section></div><article>art</article>', 'deep\n\nart');
+    expectConversion(
+      '<div><section><p>deep</p></section></div><article>art</article>',
+      'deep\n\nart',
+    );
   });
 
   it('renders definition lists as plain paragraphs', () => {
-    expectConversion('<dl><dt>Term</dt><dd>Definition</dd></dl>', 'Term\n\nDefinition');
+    expectConversion(
+      '<dl><dt>Term</dt><dd>Definition</dd></dl>',
+      'Term\n\nDefinition',
+    );
   });
 
   it('converts a realistic article', () => {

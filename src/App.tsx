@@ -36,7 +36,10 @@ export function App(props: AppProps): JSX.Element {
   const [punctuation, setPunctuation] = createSignal(loadPunctuation(storage));
   const stats = createMemo(() => {
     const text = markdown();
-    return { lines: text ? text.split('\n').length : 0, characters: text.length };
+    return {
+      lines: text ? text.split('\n').length : 0,
+      characters: text.length,
+    };
   });
 
   let pastebin!: HTMLDivElement;
@@ -110,14 +113,20 @@ export function App(props: AppProps): JSX.Element {
     }, PASTE_SETTLE_DELAY_MS);
   };
 
-  const choosePunctuation = (event: Event & { currentTarget: HTMLInputElement }) => {
-    const chosen: Punctuation = event.currentTarget.checked ? 'ascii' : 'typographic';
+  const choosePunctuation = (
+    event: Event & { currentTarget: HTMLInputElement },
+  ) => {
+    const chosen: Punctuation = event.currentTarget.checked
+      ? 'ascii'
+      : 'typographic';
     setPunctuation(chosen);
     savePunctuation(storage, chosen);
   };
 
   const copy = async () => {
-    const write = props.copyToClipboard ?? ((text: string) => navigator.clipboard.writeText(text));
+    const write =
+      props.copyToClipboard ??
+      ((text: string) => navigator.clipboard.writeText(text));
     await write(output.value);
     setCopied(true);
     later(() => setCopied(false), COPIED_FEEDBACK_MS);
@@ -148,14 +157,20 @@ export function App(props: AppProps): JSX.Element {
               Pandoc ASCII punctuation
             </label>
             <p id="ascii-punctuation-hint" class="option-hint">
-              “Quotes” – — … become "Quotes" -- --- ... and no-break spaces become ordinary spaces from the next paste
+              “Quotes” – — … become "Quotes" -- --- ... and no-break spaces
+              become ordinary spaces from the next paste
             </p>
           </div>
         </div>
       </header>
 
       <main class="stage">
-        <div class={['paste-area-frame', { 'paste-area-frame-compact': phase() !== 'instructions' }]}>
+        <div
+          class={[
+            'paste-area-frame',
+            { 'paste-area-frame-compact': phase() !== 'instructions' },
+          ]}
+        >
           <div
             id="paste-area"
             ref={pasteArea}
@@ -172,7 +187,12 @@ export function App(props: AppProps): JSX.Element {
           </p>
         </div>
 
-        <section id="info" class="instructions" hidden={phase() !== 'instructions'} aria-labelledby="instructions-title">
+        <section
+          id="info"
+          class="instructions"
+          hidden={phase() !== 'instructions'}
+          aria-labelledby="instructions-title"
+        >
           <div class="hero">
             <div class="keys" aria-hidden="true">
               <kbd class="key">Ctrl</kbd>
@@ -180,7 +200,8 @@ export function App(props: AppProps): JSX.Element {
               <kbd class="key key-letter">V</kbd>
             </div>
             <p class="hero-text">
-              Copy something rich, then press <kbd>Ctrl+V</kbd> (or <kbd>⌘+V</kbd> on Mac) anywhere on this page.
+              Copy something rich, then press <kbd>Ctrl+V</kbd> (or{' '}
+              <kbd>⌘+V</kbd> on Mac) anywhere on this page.
             </p>
           </div>
 
@@ -189,30 +210,36 @@ export function App(props: AppProps): JSX.Element {
           </h2>
           <ol class="steps">
             <li class="step">
-              Find the text to convert to Markdown (<i>e.g.</i>, in another browser tab)
+              Find the text to convert to Markdown (<i>e.g.</i>, in another
+              browser tab)
             </li>
             <li class="step">
               <span class="for-keyboard">
-                Copy it to the clipboard (<code>Ctrl+C</code>, or <code>&#8984;+C</code> on Mac)
+                Copy it to the clipboard (<code>Ctrl+C</code>, or{' '}
+                <code>&#8984;+C</code> on Mac)
               </span>
               <span class="for-touch">
-                Copy it to the clipboard (select it, then choose <strong>Copy</strong>)
+                Copy it to the clipboard (select it, then choose{' '}
+                <strong>Copy</strong>)
               </span>
             </li>
             <li class="step">
               <span class="for-keyboard">
-                Paste it into this window (<code>Ctrl+V</code>, or <code>&#8984;+V</code> on Mac)
+                Paste it into this window (<code>Ctrl+V</code>, or{' '}
+                <code>&#8984;+V</code> on Mac)
               </span>
               <span class="for-touch">
-                Paste it into the area above (tap and hold, then choose <strong>Paste</strong>)
+                Paste it into the area above (tap and hold, then choose{' '}
+                <strong>Paste</strong>)
               </span>
             </li>
             <li class="step">The converted Markdown will appear!</li>
           </ol>
           <p class="credit">
             The conversion is carried out by{' '}
-            <a href="https://github.com/mixmark-io/turndown">Turndown</a>, an HTML to Markdown converter written in
-            JavaScript and running locally in the browser.
+            <a href="https://github.com/mixmark-io/turndown">Turndown</a>, an
+            HTML to Markdown converter written in JavaScript and running locally
+            in the browser.
           </p>
         </section>
 
@@ -221,14 +248,24 @@ export function App(props: AppProps): JSX.Element {
           Converting…
         </p>
 
-        <section id="wrapper" class="result" hidden={phase() !== 'result'} aria-label="Converted Markdown">
+        <section
+          id="wrapper"
+          class="result"
+          hidden={phase() !== 'result'}
+          aria-label="Converted Markdown"
+        >
           <div class="toolbar">
             <span class="toolbar-title">Markdown</span>
             <span class="toolbar-stats">
-              {stats().lines} {stats().lines === 1 ? 'line' : 'lines'} · {stats().characters}{' '}
+              {stats().lines} {stats().lines === 1 ? 'line' : 'lines'} ·{' '}
+              {stats().characters}{' '}
               {stats().characters === 1 ? 'character' : 'characters'}
             </span>
-            <button type="button" class={['copy', { 'copy-done': copied() }]} onClick={copy}>
+            <button
+              type="button"
+              class={['copy', { 'copy-done': copied() }]}
+              onClick={copy}
+            >
               {copied() ? 'Copied!' : 'Copy'}
             </button>
           </div>
@@ -241,11 +278,12 @@ export function App(props: AppProps): JSX.Element {
             onInput={(event) => setMarkdown(event.currentTarget.value)}
           />
           <p class="hint for-keyboard">
-            Paste again to insert at the cursor, or select everything first to replace it.
+            Paste again to insert at the cursor, or select everything first to
+            replace it.
           </p>
           <p class="hint for-touch">
-            Paste into the area above again to replace this Markdown, or tap in the Markdown first to insert at that
-            point.
+            Paste into the area above again to replace this Markdown, or tap in
+            the Markdown first to insert at that point.
           </p>
         </section>
 

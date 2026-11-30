@@ -4,7 +4,11 @@ import { loadLegacy } from './legacy/oracle';
 
 const legacy = loadLegacy();
 
-function textarea(value: string, start: number, end = start): HTMLTextAreaElement {
+function textarea(
+  value: string,
+  start: number,
+  end = start,
+): HTMLTextAreaElement {
   const field = document.createElement('textarea');
   document.body.append(field);
   field.value = value;
@@ -56,12 +60,18 @@ describe('insertText', () => {
     ['hello world', 0, 11, 'bye'],
     ['line 1\nline 2', 6, 6, '\nline 1.5'],
     ['x', 1, 1, ''],
-  ])('matches the original insert() for %j selecting [%i, %i] with %j', (value, start, end, text) => {
-    const original = textarea(value, start, end);
-    legacy.insert(original, text);
-    const rewritten = textarea(value, start, end);
-    insertText(rewritten, text);
-    expect(rewritten.value).toBe(original.value);
-    expect([rewritten.selectionStart, rewritten.selectionEnd]).toEqual([original.selectionStart, original.selectionEnd]);
-  });
+  ])(
+    'matches the original insert() for %j selecting [%i, %i] with %j',
+    (value, start, end, text) => {
+      const original = textarea(value, start, end);
+      legacy.insert(original, text);
+      const rewritten = textarea(value, start, end);
+      insertText(rewritten, text);
+      expect(rewritten.value).toBe(original.value);
+      expect([rewritten.selectionStart, rewritten.selectionEnd]).toEqual([
+        original.selectionStart,
+        original.selectionEnd,
+      ]);
+    },
+  );
 });

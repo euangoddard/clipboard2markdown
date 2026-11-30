@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isPasteShortcut } from '../src/pasteShortcut';
 
-const key = (init: KeyboardEventInit & { keyCode?: number }) => new KeyboardEvent('keydown', init);
+const key = (init: KeyboardEventInit & { keyCode?: number }) =>
+  new KeyboardEvent('keydown', init);
 
 describe('isPasteShortcut', () => {
   it('accepts Ctrl+V and ⌘+V', () => {
@@ -10,11 +11,15 @@ describe('isPasteShortcut', () => {
   });
 
   it('accepts Ctrl+Shift+V (paste as plain text)', () => {
-    expect(isPasteShortcut(key({ key: 'V', ctrlKey: true, shiftKey: true }))).toBe(true);
+    expect(
+      isPasteShortcut(key({ key: 'V', ctrlKey: true, shiftKey: true })),
+    ).toBe(true);
   });
 
   it('accepts the V key on non-Latin keyboard layouts', () => {
-    expect(isPasteShortcut(key({ key: 'м', keyCode: 86, ctrlKey: true }))).toBe(true);
+    expect(isPasteShortcut(key({ key: 'м', keyCode: 86, ctrlKey: true }))).toBe(
+      true,
+    );
   });
 
   it('rejects V without a modifier', () => {

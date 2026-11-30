@@ -28,14 +28,24 @@ interface Formatting {
 }
 
 const FORMATTINGS: readonly Formatting[] = [
-  { tags: STRONG_TAGS, wrapperTag: 'strong', parseDeclaration: (style) => parseFontWeight(style.fontWeight) },
-  { tags: EMPHASIS_TAGS, wrapperTag: 'em', parseDeclaration: (style) => parseFontStyle(style.fontStyle) },
+  {
+    tags: STRONG_TAGS,
+    wrapperTag: 'strong',
+    parseDeclaration: (style) => parseFontWeight(style.fontWeight),
+  },
+  {
+    tags: EMPHASIS_TAGS,
+    wrapperTag: 'em',
+    parseDeclaration: (style) => parseFontStyle(style.fontStyle),
+  },
 ];
 
 /** Replaces a semantic element whose own style cancels its formatting with a `<span>`. */
 function replaceCancelledFormattingWithSpan(element: HTMLElement): HTMLElement {
   const isCancelled = FORMATTINGS.some(
-    (formatting) => formatting.tags.includes(element.nodeName) && formatting.parseDeclaration(element.style) === 'off',
+    (formatting) =>
+      formatting.tags.includes(element.nodeName) &&
+      formatting.parseDeclaration(element.style) === 'off',
   );
   if (!isCancelled) return element;
   const span = element.ownerDocument.createElement('span');
@@ -46,7 +56,10 @@ function replaceCancelledFormattingWithSpan(element: HTMLElement): HTMLElement {
 }
 
 function needsWrapper(element: HTMLElement, formatting: Formatting): boolean {
-  return formatting.parseDeclaration(element.style) === 'on' && !element.closest(formatting.tags.join(','));
+  return (
+    formatting.parseDeclaration(element.style) === 'on' &&
+    !element.closest(formatting.tags.join(','))
+  );
 }
 
 /**
@@ -55,13 +68,22 @@ function needsWrapper(element: HTMLElement, formatting: Formatting): boolean {
  * `**ab**` rather than `**a****b**`, which CommonMark renders with literal
  * asterisks.
  */
-function mergeIntoPreviousWrapper(wrapper: Element, wrappers: ReadonlySet<Node>): void {
+function mergeIntoPreviousWrapper(
+  wrapper: Element,
+  wrappers: ReadonlySet<Node>,
+): void {
   const previous = wrapper.previousSibling;
-  if (!previous || !wrappers.has(previous) || previous.nodeName !== wrapper.nodeName) return;
+  if (
+    !previous ||
+    !wrappers.has(previous) ||
+    previous.nodeName !== wrapper.nodeName
+  )
+    return;
   const firstChild = wrapper.firstChild!;
   (previous as Element).append(...wrapper.childNodes);
   wrapper.remove();
-  if (firstChild instanceof Element) mergeIntoPreviousWrapper(firstChild, wrappers);
+  if (firstChild instanceof Element)
+    mergeIntoPreviousWrapper(firstChild, wrappers);
 }
 
 /**
@@ -78,7 +100,9 @@ function mergeIntoPreviousWrapper(wrapper: Element, wrappers: ReadonlySet<Node>)
  */
 export function convertStyledFormatting(root: HTMLElement): void {
   const wrappers = new Set<Node>();
-  for (const original of Array.from(root.querySelectorAll<HTMLElement>('[style]'))) {
+  for (const original of Array.from(
+    root.querySelectorAll<HTMLElement>('[style]'),
+  )) {
     if (isBlock(original) || original.closest('pre')) continue;
     const element = replaceCancelledFormattingWithSpan(original);
     if (!element.textContent!.trim()) continue;
@@ -87,7 +111,9 @@ export function convertStyledFormatting(root: HTMLElement): void {
     // one merge into `**a*b***`.
     for (const formatting of [...FORMATTINGS].reverse()) {
       if (!needsWrapper(element, formatting)) continue;
-      const wrapper = element.ownerDocument.createElement(formatting.wrapperTag);
+      const wrapper = element.ownerDocument.createElement(
+        formatting.wrapperTag,
+      );
       outermost.replaceWith(wrapper);
       wrapper.append(outermost);
       wrappers.add(wrapper);

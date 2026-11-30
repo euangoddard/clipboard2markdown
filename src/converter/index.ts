@@ -20,13 +20,16 @@ export function createTurndownService(lineBreak: string): TurndownService {
     // slightly different test, so defer to the matching rule when the
     // original would have kept the node.
     blankReplacement: (content, node) =>
-      isLegacyBlank(node, content) ? '' : ruleFor(rules, node).replacement(content, node),
+      isLegacyBlank(node, content)
+        ? ''
+        : ruleFor(rules, node).replacement(content, node),
   });
 
   for (const rule of [...rules].reverse()) {
     service.addRule(rule.key, {
       filter: (node) => rule.filter(node),
-      replacement: (content, node) => (isLegacyBlank(node, content) ? '' : rule.replacement(content, node)),
+      replacement: (content, node) =>
+        isLegacyBlank(node, content) ? '' : rule.replacement(content, node),
     });
   }
 
@@ -72,7 +75,10 @@ function trimWhitespaceBeforeLineBreaks(root: HTMLElement): void {
  * content, so the Pandoc clean-up replaces those one for one instead.
  */
 function replaceNoBreakSpacesInProse(root: HTMLElement): void {
-  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const walker = root.ownerDocument.createTreeWalker(
+    root,
+    NodeFilter.SHOW_TEXT,
+  );
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = node as Text;
     if (text.parentElement?.closest('pre, code, kbd, samp, tt')) continue;
@@ -92,10 +98,15 @@ function tidy(markdown: string): string {
 export function htmlToMarkdown(html: string, punctuation: Punctuation): string {
   const lineBreak = unusedPrivateUseCharacter(html);
   // Parse exactly as the original did: as a full document, converting <body>.
-  const body = new DOMParser().parseFromString(escapeOrderedListTriggers(html), 'text/html').body;
+  const body = new DOMParser().parseFromString(
+    escapeOrderedListTriggers(html),
+    'text/html',
+  ).body;
   if (punctuation === 'ascii') replaceNoBreakSpacesInProse(body);
   trimWhitespaceBeforeLineBreaks(body);
   convertStyledFormatting(body);
-  const markdown = createTurndownService(lineBreak).turndown(body).replaceAll(lineBreak, '\n');
+  const markdown = createTurndownService(lineBreak)
+    .turndown(body)
+    .replaceAll(lineBreak, '\n');
   return cleanUpMarkdown(tidy(markdown), punctuation);
 }

@@ -12,9 +12,14 @@ export const PUNCTUATION_STORAGE_KEY = 'clipboard2markdown.punctuation';
  */
 export function loadPunctuation(storage: () => Storage): Punctuation {
   try {
-    return storage().getItem(PUNCTUATION_STORAGE_KEY) === 'ascii' ? 'ascii' : 'typographic';
+    return storage().getItem(PUNCTUATION_STORAGE_KEY) === 'ascii'
+      ? 'ascii'
+      : 'typographic';
   } catch (error) {
-    console.warn('Could not read the punctuation choice; using typographic punctuation', error);
+    console.warn(
+      'Could not read the punctuation choice; using typographic punctuation',
+      error,
+    );
     return 'typographic';
   }
 }
@@ -23,7 +28,10 @@ export function loadPunctuation(storage: () => Storage): Punctuation {
  * Remembers the punctuation choice. When the storage cannot be used, the
  * choice still applies until the page is closed.
  */
-export function savePunctuation(storage: () => Storage, punctuation: Punctuation): void {
+export function savePunctuation(
+  storage: () => Storage,
+  punctuation: Punctuation,
+): void {
   try {
     storage().setItem(PUNCTUATION_STORAGE_KEY, punctuation);
   } catch (error) {
