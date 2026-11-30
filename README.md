@@ -56,14 +56,17 @@ Development
 -----------
 
 The app is built with [Solid](https://www.solidjs.com/) 2 and
-[Vite](https://vite.dev/), tested with [Vitest](https://vitest.dev/) and
-formatted with [Prettier](https://prettier.io/).
+[Vite](https://vite.dev/), and tested with [Vitest](https://vitest.dev/).
+It is linted with [ESLint](https://eslint.org/), including
+[eslint-plugin-solid](https://github.com/solidjs/eslint-plugin-solid)'s
+Solid 2 rules, and formatted with [Prettier](https://prettier.io/).
 
 ```sh
 npm install
 npm run dev        # start a development server
 npm test           # run the test suite
 npm run typecheck  # type-check with TypeScript
+npm run lint       # lint with ESLint (lint:fix to apply automatic fixes)
 npm run format     # format with Prettier (format:check to only check)
 npm run build      # production build in dist/
 ```

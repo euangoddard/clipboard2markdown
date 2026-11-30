@@ -68,7 +68,7 @@ export function randomHtml(
   // is no oracle for them; the table specs cover line breaks in cells instead.
   let isInTableCell = false;
   const pick = <T>(items: readonly T[]): T =>
-    items[Math.floor(random() * items.length)]!;
+    items[Math.floor(random() * items.length)];
   const words = () =>
     Array.from({ length: 1 + Math.floor(random() * 3) }, () =>
       pick(WORDS),

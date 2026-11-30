@@ -92,7 +92,7 @@ describe('initial state', () => {
   const stepsFor = (info: HTMLElement, device: 'keyboard' | 'touch') =>
     Array.from(info.querySelectorAll('ol > li'), (li) => {
       const variant = li.querySelector(`.for-${device}`) ?? li;
-      return variant.textContent!.replace(/\s+/g, ' ').trim();
+      return variant.textContent.replace(/\s+/g, ' ').trim();
     });
 
   it('lists the four steps of the original instructions', () => {
