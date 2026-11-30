@@ -65,15 +65,19 @@ describe('page metadata', () => {
 
   it('describes the app with valid JSON-LD at the canonical URL', () => {
     const data = JSON.parse(
-      head.querySelector('script[type="application/ld+json"]')!.textContent!,
-    );
+      head.querySelector('script[type="application/ld+json"]')!.textContent,
+    ) as {
+      '@type': string;
+      url: string;
+      image: string;
+    };
     expect(data['@type']).toBe('WebApplication');
     expect(data.url).toBe(SITE_URL);
     expect(isPublishedUrl(data.image), data.image).toBe(true);
   });
 
   it('lists only icons in the manifest that are published', () => {
-    const manifest = JSON.parse(manifestSource);
+    const manifest = JSON.parse(manifestSource) as { icons: { src: string }[] };
     for (const icon of manifest.icons)
       expect(isPublished(icon.src), icon.src).toBe(true);
   });

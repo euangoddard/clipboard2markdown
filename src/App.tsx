@@ -95,6 +95,7 @@ export function App(props: AppProps): JSX.Element {
   };
 
   const onPaste = () => {
+    // eslint-disable-next-line solid/reactivity -- `later` is a setTimeout wrapper; reading current values is intended
     later(() => {
       convertPaste(pastebin.innerHTML);
       output.focus();
@@ -105,6 +106,7 @@ export function App(props: AppProps): JSX.Element {
   // On a touch device, focusing the output would bring up the on-screen
   // keyboard over the result, so the output is selected without focus.
   const onPasteAreaPaste = () => {
+    // eslint-disable-next-line solid/reactivity -- `later` is a setTimeout wrapper; reading current values is intended
     later(() => {
       convertPaste(pasteArea.innerHTML);
       pasteArea.innerHTML = '';
@@ -264,7 +266,7 @@ export function App(props: AppProps): JSX.Element {
             <button
               type="button"
               class={['copy', { 'copy-done': copied() }]}
-              onClick={copy}
+              onClick={() => void copy()}
             >
               {copied() ? 'Copied!' : 'Copy'}
             </button>

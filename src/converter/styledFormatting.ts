@@ -105,7 +105,7 @@ export function convertStyledFormatting(root: HTMLElement): void {
   )) {
     if (isBlock(original) || original.closest('pre')) continue;
     const element = replaceCancelledFormattingWithSpan(original);
-    if (!element.textContent!.trim()) continue;
+    if (!element.textContent.trim()) continue;
     let outermost: Element = element;
     // Strong goes outermost, so that a bold run and an adjacent bold italic
     // one merge into `**a*b***`.

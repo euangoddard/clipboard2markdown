@@ -218,7 +218,7 @@ describe('the new app behaves like the original page', () => {
           state,
           index === 0
             ? 'before any step'
-            : `after step ${index} (${steps[index - 1]!.kind})`,
+            : `after step ${index} (${steps[index - 1].kind})`,
         ).toEqual(expected[index]);
       });
     });

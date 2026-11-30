@@ -30,6 +30,7 @@ const EXPORT_HOOK = '// http://stackoverflow.com/questions/2176861';
 function loadToMarkdown(): unknown {
   // The bundle is UMD; give it a CommonJS-style module object to populate.
   const mod: { exports: unknown } = { exports: {} };
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- evaluating the original source is the point of the oracle
   new Function('module', 'exports', toMarkdownSource)(mod, mod.exports);
   return mod.exports;
 }
@@ -52,6 +53,7 @@ function instantiate(doc: Document): LegacyApi & { boot(): void } {
       'exported.boot = (function () {',
     );
   const exported = {} as LegacyApi & { boot(): void };
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- evaluating the original source is the point of the oracle
   new Function('toMarkdown', 'exported', 'document', instrumented)(loadToMarkdown(), exported, doc);
   if (typeof exported.boot !== 'function') {
     throw new Error('legacy/clipboard2markdown.js has changed; boot hook not found');
@@ -75,7 +77,7 @@ export function mountLegacyPage(): LegacyPage {
   const frame = document.createElement('iframe');
   document.body.append(frame);
   const doc = frame.contentDocument!;
-  const body = pageSource.match(/<body>([\s\S]*)<\/body>/)![1]!;
+  const body = pageSource.match(/<body>([\s\S]*)<\/body>/)![1];
   doc.body.innerHTML = body;
   // The original stylesheet's only behaviour-relevant rule.
   const style = doc.createElement('style');
