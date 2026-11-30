@@ -240,6 +240,90 @@ describe('pasting', () => {
   });
 });
 
+/**
+ * A paste that didn't start with Ctrl+V / ⌘+V (Edit menu, context menu,
+ * middle-click, ChromeOS clipboard history): the browser fires it at the
+ * focused element with the clipboard contents, and nothing is inserted into
+ * the paste target.
+ */
+function pasteWithoutShortcut(target: EventTarget, clipboard: Record<string, string>): Event {
+  const event = new Event('paste', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'clipboardData', {
+    value: { getData: (type: string) => clipboard[type] ?? '' },
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
+describe('pasting without the keyboard shortcut', () => {
+  it('converts the clipboard HTML when the paste lands on the page', () => {
+    const { ui } = setup();
+    const event = pasteWithoutShortcut(document.body, {
+      'text/html': '<p>Some <b>bold</b> text</p>',
+      'text/plain': 'Some bold text',
+    });
+    expect(event.defaultPrevented).toBe(true);
+    expect(ui.output.value).toBe('Some **bold** text');
+    expect(ui.wrapper).toBeVisible();
+    expect(ui.info).not.toBeVisible();
+    expect(document.activeElement).toBe(ui.output);
+    expect(ui.output.selectionStart).toBe(0);
+    expect(ui.output.selectionEnd).toBe(ui.output.value.length);
+  });
+
+  it('converts plain text when the clipboard has no HTML', () => {
+    const { ui } = setup();
+    pasteWithoutShortcut(document.body, { 'text/plain': 'a < b\nc & d' });
+    expect(ui.output.value).toBe('a < b\\\nc & d');
+  });
+
+  it('converts and inserts at the caret when the paste lands in the output', () => {
+    const { ui, paste } = setup();
+    paste('<p>one three</p>');
+    ui.output.setSelectionRange(4, 4);
+    const event = pasteWithoutShortcut(ui.output, { 'text/html': '<b>two</b> ' });
+    expect(event.defaultPrevented).toBe(true);
+    expect(ui.output.value).toBe('one **two**three');
+  });
+
+  it('uses the injected converter with the chosen punctuation', () => {
+    const convert = vi.fn(() => 'converted!');
+    const { ui } = setup({ convert });
+    pasteWithoutShortcut(document.body, { 'text/html': '<p>x</p>' });
+    expect(convert).toHaveBeenCalledWith('<p>x</p>', 'typographic');
+    expect(ui.output.value).toBe('converted!');
+  });
+
+  it('leaves a paste with an empty clipboard alone', () => {
+    const { ui } = setup();
+    const event = pasteWithoutShortcut(document.body, {});
+    expect(event.defaultPrevented).toBe(false);
+    expect(ui.info).toBeVisible();
+  });
+
+  it('leaves pastes into the paste targets to the browser, converting them once', () => {
+    const convert = vi.fn(() => 'converted!');
+    const { ui, pressPaste } = setup({ convert });
+    pressPaste();
+    ui.pastebin.innerHTML = '<p>x</p>';
+    const event = pasteWithoutShortcut(ui.pastebin, { 'text/html': '<p>x</p>' });
+    expect(event.defaultPrevented).toBe(false);
+    vi.advanceTimersByTime(PASTE_SETTLE_DELAY_MS);
+    expect(convert).toHaveBeenCalledTimes(1);
+
+    const areaEvent = pasteWithoutShortcut(ui.pasteArea, { 'text/html': '<p>y</p>' });
+    expect(areaEvent.defaultPrevented).toBe(false);
+  });
+
+  it('stops listening after the app is unmounted', () => {
+    const { ui, unmount } = setup();
+    unmount();
+    const event = pasteWithoutShortcut(document.body, { 'text/html': '<p>late</p>' });
+    expect(event.defaultPrevented).toBe(false);
+    expect(ui.output.value).toBe('');
+  });
+});
+
 describe('pasting into the paste area, on a touch device', () => {
   it('is editable without bringing up the on-screen keyboard', () => {
     const { ui } = setup();
