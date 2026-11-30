@@ -237,7 +237,7 @@ export function App(props: AppProps): JSX.Element {
             ref={output}
             class="output"
             aria-label="Markdown output"
-            spellcheck={false}
+            spellcheck="false"
             onInput={(event) => setMarkdown(event.currentTarget.value)}
           />
           <p class="hint for-keyboard">
