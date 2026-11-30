@@ -104,6 +104,11 @@ describe('initial state', () => {
     expect(ui.pastebin).toHaveAttribute('contenteditable', 'true');
   });
 
+  it('turns off spell-checking in the output', () => {
+    const { ui } = setup();
+    expect(ui.output).toHaveAttribute('spellcheck', 'false');
+  });
+
   it('gives the paste target a role that permits its accessible name', () => {
     const { ui } = setup();
     expect(ui.pastebin).toHaveRole('textbox');
