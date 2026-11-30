@@ -13,9 +13,41 @@ export function createRandom(seed: number): () => number {
   };
 }
 
-const INLINE = ['em', 'i', 'strong', 'b', 'code', 'kbd', 'sup', 'sub', 'del', 's', 'span', 'cite', 'var', 'u', 'mark'];
+const INLINE = [
+  'em',
+  'i',
+  'strong',
+  'b',
+  'code',
+  'kbd',
+  'sup',
+  'sub',
+  'del',
+  's',
+  'span',
+  'cite',
+  'var',
+  'u',
+  'mark',
+];
 const BLOCK = ['p', 'div', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'section'];
-const WORDS = ['alpha', 'beta', 'gamma', 'delta', '“quoted”', 'it’s', 'a—b', 'wait…', '1.', '42', '*star*', '_u_', '#hash', 'x&amp;y', '&lt;tag&gt;'];
+const WORDS = [
+  'alpha',
+  'beta',
+  'gamma',
+  'delta',
+  '“quoted”',
+  'it’s',
+  'a—b',
+  'wait…',
+  '1.',
+  '42',
+  '*star*',
+  '_u_',
+  '#hash',
+  'x&amp;y',
+  '&lt;tag&gt;',
+];
 const SPACES = ['', ' ', '  ', '\n', '\t', ' \n '];
 
 export interface RandomHtmlOptions {
@@ -27,26 +59,41 @@ export interface RandomHtmlOptions {
   wellFormed?: boolean;
 }
 
-export function randomHtml(random: () => number, { wellFormed = false }: RandomHtmlOptions = {}): string {
+export function randomHtml(
+  random: () => number,
+  { wellFormed = false }: RandomHtmlOptions = {},
+): string {
   let depth = 0;
   // The original converter split a table at every line break in a cell, so it
   // is no oracle for them; the table specs cover line breaks in cells instead.
   let isInTableCell = false;
-  const pick = <T,>(items: readonly T[]): T => items[Math.floor(random() * items.length)]!;
-  const words = () => Array.from({ length: 1 + Math.floor(random() * 3) }, () => pick(WORDS)).join(' ');
-  const text = () => (wellFormed ? words() : pick(SPACES) + words() + pick(SPACES));
+  const pick = <T>(items: readonly T[]): T =>
+    items[Math.floor(random() * items.length)]!;
+  const words = () =>
+    Array.from({ length: 1 + Math.floor(random() * 3) }, () =>
+      pick(WORDS),
+    ).join(' ');
+  const text = () =>
+    wellFormed ? words() : pick(SPACES) + words() + pick(SPACES);
   const gap = () => (wellFormed ? pick([' ', '\n', '']) : pick(SPACES));
-  const children = (max: number) => Array.from({ length: Math.floor(random() * max) + 1 }, () => node()).join(gap());
+  const children = (max: number) =>
+    Array.from({ length: Math.floor(random() * max) + 1 }, () => node()).join(
+      gap(),
+    );
 
   function inline(): string {
     const r = random();
     if (depth > 3 || r < 0.35) return text();
     if (r < 0.45) return isInTableCell ? text() : '<br>';
-    if (r < 0.55) return `<a href="http://e.com/${Math.floor(random() * 3)}">${depth++ < 4 ? inline() : 'link'}</a>`;
+    if (r < 0.55)
+      return `<a href="http://e.com/${Math.floor(random() * 3)}">${depth++ < 4 ? inline() : 'link'}</a>`;
     if (r < 0.6) return '<img src="i.png" alt="pic">';
     const tag = pick(INLINE);
     depth++;
-    const inner = Array.from({ length: 1 + Math.floor(random() * 2) }, inline).join(wellFormed ? ' ' : pick(SPACES));
+    const inner = Array.from(
+      { length: 1 + Math.floor(random() * 2) },
+      inline,
+    ).join(wellFormed ? ' ' : pick(SPACES));
     depth--;
     return `<${tag}>${inner}</${tag}>`;
   }
@@ -70,7 +117,9 @@ export function randomHtml(random: () => number, { wellFormed = false }: RandomH
     } else {
       const tag = pick(BLOCK);
       const inlineOnly = wellFormed && /^(h\d|p)$/.test(tag);
-      const body = inlineOnly ? Array.from({ length: 1 + Math.floor(random() * 3) }, inline).join(' ') : children(3);
+      const body = inlineOnly
+        ? Array.from({ length: 1 + Math.floor(random() * 3) }, inline).join(' ')
+        : children(3);
       out = `<${tag}>${body}</${tag}>`;
     }
     depth--;

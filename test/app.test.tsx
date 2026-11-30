@@ -7,21 +7,35 @@ import { PUNCTUATION_STORAGE_KEY } from '../src/punctuationPreference';
 function setup(props: AppProps = {}) {
   const result = render(() => <App {...props} />);
   flush(); // run onSettled so the keyboard shortcut is registered
-  const $ = <T extends HTMLElement>(selector: string) => result.container.querySelector(selector) as T;
+  const $ = <T extends HTMLElement>(selector: string) =>
+    result.container.querySelector(selector) as T;
   const ui = {
     info: $('#info'),
     wrapper: $('#wrapper'),
     output: $<HTMLTextAreaElement>('#output'),
     pastebin: $('#pastebin'),
-    pasteArea: screen.getByRole('textbox', { name: 'Tap and hold here, then choose Paste', hidden: true }),
+    pasteArea: screen.getByRole('textbox', {
+      name: 'Tap and hold here, then choose Paste',
+      hidden: true,
+    }),
     status: screen.getByRole('status', { hidden: true }),
-    copyButton: () => screen.getByRole('button', { name: /cop/i, hidden: true }),
-    asciiSwitch: screen.getByRole<HTMLInputElement>('switch', { name: 'Pandoc ASCII punctuation' }),
+    copyButton: () =>
+      screen.getByRole('button', { name: /cop/i, hidden: true }),
+    asciiSwitch: screen.getByRole<HTMLInputElement>('switch', {
+      name: 'Pandoc ASCII punctuation',
+    }),
   };
 
   /** Presses Ctrl+V (or ⌘+V), as the user does to paste. */
   const pressPaste = (modifier: 'ctrlKey' | 'metaKey' = 'ctrlKey') =>
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', keyCode: 86, [modifier]: true, bubbles: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'v',
+        keyCode: 86,
+        [modifier]: true,
+        bubbles: true,
+      }),
+    );
 
   /** What the browser does next: put the clipboard HTML into the focused paste target. */
   const browserPastes = (html: string) => {
@@ -44,7 +58,14 @@ function setup(props: AppProps = {}) {
     vi.advanceTimersByTime(PASTE_SETTLE_DELAY_MS);
   };
 
-  return { ...result, ui, pressPaste, browserPastes, paste, pasteIntoPasteArea };
+  return {
+    ...result,
+    ui,
+    pressPaste,
+    browserPastes,
+    paste,
+    pasteIntoPasteArea,
+  };
 }
 
 beforeEach(() => {
@@ -96,7 +117,10 @@ describe('initial state', () => {
 
   it('credits the converter library', () => {
     setup();
-    expect(screen.getByRole('link', { name: 'Turndown' })).toHaveAttribute('href', 'https://github.com/mixmark-io/turndown');
+    expect(screen.getByRole('link', { name: 'Turndown' })).toHaveAttribute(
+      'href',
+      'https://github.com/mixmark-io/turndown',
+    );
   });
 
   it('keeps an editable paste target in the page', () => {
@@ -117,15 +141,18 @@ describe('initial state', () => {
 });
 
 describe('pressing Ctrl+V / ⌘+V', () => {
-  it.each(['ctrlKey', 'metaKey'] as const)('with %s: hides the instructions and moves focus to the paste target', (modifier) => {
-    const { ui, pressPaste } = setup();
-    pressPaste(modifier);
-    expect(ui.info).not.toBeVisible();
-    expect(ui.wrapper).not.toBeVisible();
-    expect(document.activeElement).toBe(ui.pastebin);
-    expect(ui.status).toBeVisible();
-    expect(ui.status).toHaveTextContent('Converting…');
-  });
+  it.each(['ctrlKey', 'metaKey'] as const)(
+    'with %s: hides the instructions and moves focus to the paste target',
+    (modifier) => {
+      const { ui, pressPaste } = setup();
+      pressPaste(modifier);
+      expect(ui.info).not.toBeVisible();
+      expect(ui.wrapper).not.toBeVisible();
+      expect(document.activeElement).toBe(ui.pastebin);
+      expect(ui.status).toBeVisible();
+      expect(ui.status).toHaveTextContent('Converting…');
+    },
+  );
 
   it('empties the paste target of any previous paste', () => {
     const { ui, pressPaste } = setup();
@@ -136,14 +163,18 @@ describe('pressing Ctrl+V / ⌘+V', () => {
 
   it('is ignored without a modifier key', () => {
     const { ui } = setup();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', bubbles: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'v', bubbles: true }),
+    );
     expect(ui.info).toBeVisible();
     expect(document.activeElement).not.toBe(ui.pastebin);
   });
 
   it('ignores other shortcuts', () => {
     const { ui } = setup();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'c', ctrlKey: true, bubbles: true }),
+    );
     expect(ui.info).toBeVisible();
   });
 
@@ -240,7 +271,9 @@ describe('pasting', () => {
     const { ui, unmount } = setup();
     const focus = vi.spyOn(ui.pastebin, 'focus');
     unmount();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, bubbles: true }));
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, bubbles: true }),
+    );
     expect(focus).not.toHaveBeenCalled();
   });
 });
@@ -251,7 +284,10 @@ describe('pasting', () => {
  * focused element with the clipboard contents, and nothing is inserted into
  * the paste target.
  */
-function pasteWithoutShortcut(target: EventTarget, clipboard: Record<string, string>): Event {
+function pasteWithoutShortcut(
+  target: EventTarget,
+  clipboard: Record<string, string>,
+): Event {
   const event = new Event('paste', { bubbles: true, cancelable: true });
   Object.defineProperty(event, 'clipboardData', {
     value: { getData: (type: string) => clipboard[type] ?? '' },
@@ -286,7 +322,9 @@ describe('pasting without the keyboard shortcut', () => {
     const { ui, paste } = setup();
     paste('<p>one three</p>');
     ui.output.setSelectionRange(4, 4);
-    const event = pasteWithoutShortcut(ui.output, { 'text/html': '<b>two</b> ' });
+    const event = pasteWithoutShortcut(ui.output, {
+      'text/html': '<b>two</b> ',
+    });
     expect(event.defaultPrevented).toBe(true);
     expect(ui.output.value).toBe('one **two**three');
   });
@@ -311,19 +349,25 @@ describe('pasting without the keyboard shortcut', () => {
     const { ui, pressPaste } = setup({ convert });
     pressPaste();
     ui.pastebin.innerHTML = '<p>x</p>';
-    const event = pasteWithoutShortcut(ui.pastebin, { 'text/html': '<p>x</p>' });
+    const event = pasteWithoutShortcut(ui.pastebin, {
+      'text/html': '<p>x</p>',
+    });
     expect(event.defaultPrevented).toBe(false);
     vi.advanceTimersByTime(PASTE_SETTLE_DELAY_MS);
     expect(convert).toHaveBeenCalledTimes(1);
 
-    const areaEvent = pasteWithoutShortcut(ui.pasteArea, { 'text/html': '<p>y</p>' });
+    const areaEvent = pasteWithoutShortcut(ui.pasteArea, {
+      'text/html': '<p>y</p>',
+    });
     expect(areaEvent.defaultPrevented).toBe(false);
   });
 
   it('stops listening after the app is unmounted', () => {
     const { ui, unmount } = setup();
     unmount();
-    const event = pasteWithoutShortcut(document.body, { 'text/html': '<p>late</p>' });
+    const event = pasteWithoutShortcut(document.body, {
+      'text/html': '<p>late</p>',
+    });
     expect(event.defaultPrevented).toBe(false);
     expect(ui.output.value).toBe('');
   });
@@ -356,7 +400,10 @@ describe('pasting into the paste area, on a touch device', () => {
     const { ui, pasteIntoPasteArea } = setup();
     pasteIntoPasteArea('<p>hello <em>world</em></p>');
     expect(document.activeElement).toBe(document.body);
-    expect([ui.output.selectionStart, ui.output.selectionEnd]).toEqual([0, 'hello *world*'.length]);
+    expect([ui.output.selectionStart, ui.output.selectionEnd]).toEqual([
+      0,
+      'hello *world*'.length,
+    ]);
   });
 
   it('empties the paste area once converted', () => {
@@ -435,7 +482,9 @@ describe('punctuation', () => {
 
   it('describes what the switch does', () => {
     const { ui } = setup();
-    expect(ui.asciiSwitch).toHaveAccessibleDescription('“Quotes” – — … become "Quotes" -- --- ... and no-break spaces become ordinary spaces from the next paste');
+    expect(ui.asciiSwitch).toHaveAccessibleDescription(
+      '“Quotes” – — … become "Quotes" -- --- ... and no-break spaces become ordinary spaces from the next paste',
+    );
   });
 
   it('writes Pandoc ASCII punctuation from the next paste once switched on, and remembers it', () => {
@@ -523,7 +572,9 @@ describe('output toolbar', () => {
     ui.output.value += '!';
 
     ui.copyButton().click();
-    await vi.waitFor(() => expect(ui.copyButton()).toHaveTextContent('Copied!'));
+    await vi.waitFor(() =>
+      expect(ui.copyButton()).toHaveTextContent('Copied!'),
+    );
     expect(copyToClipboard).toHaveBeenCalledWith('copy me!');
 
     vi.advanceTimersByTime(2000);

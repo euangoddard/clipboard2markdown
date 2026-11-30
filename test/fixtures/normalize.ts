@@ -20,7 +20,12 @@ export function normalizeMarkdown(markdown: string): string {
     .replace(/[ \t]+/g, '')
     .split('\n')
     .filter((line) => !/^>*$/.test(line))
-    .map((line) => line.replace(/^(>*)(=+|-{2,})(\\?)$/, (_m, quote: string, rule: string, br: string) => quote + rule[0] + br))
+    .map((line) =>
+      line.replace(
+        /^(>*)(=+|-{2,})(\\?)$/,
+        (_m, quote: string, rule: string, br: string) => quote + rule[0] + br,
+      ),
+    )
     .join('\n');
 }
 
@@ -38,7 +43,11 @@ const TABLE_DELIMITER_ROW = /^\|( *:?-+:? *\|)+$/;
 export function textSignature(markdown: string): string {
   return markdown
     .split('\n')
-    .filter((line) => !/^[>\s]*((=+|-{2,})\\?)?$/.test(line) && !TABLE_DELIMITER_ROW.test(line))
+    .filter(
+      (line) =>
+        !/^[>\s]*((=+|-{2,})\\?)?$/.test(line) &&
+        !TABLE_DELIMITER_ROW.test(line),
+    )
     .join('\n')
     .replace(/[\s\\]+/g, '');
 }

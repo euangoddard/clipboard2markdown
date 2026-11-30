@@ -23,21 +23,36 @@ interface Page {
 }
 
 type Step =
-  | { kind: 'shortcut'; init: KeyboardEventInit & { keyCode?: number; which?: number } }
+  | {
+      kind: 'shortcut';
+      init: KeyboardEventInit & { keyCode?: number; which?: number };
+    }
   | { kind: 'browserPastes'; html: string }
   | { kind: 'wait'; ms: number }
   | { kind: 'select'; start: number; end?: number }
   | { kind: 'type'; text: string };
 
-const ctrlV: Step = { kind: 'shortcut', init: { key: 'v', keyCode: 86, which: 86, ctrlKey: true } };
-const cmdV: Step = { kind: 'shortcut', init: { key: 'v', keyCode: 86, which: 86, metaKey: true } };
+const ctrlV: Step = {
+  kind: 'shortcut',
+  init: { key: 'v', keyCode: 86, which: 86, ctrlKey: true },
+};
+const cmdV: Step = {
+  kind: 'shortcut',
+  init: { key: 'v', keyCode: 86, which: 86, metaKey: true },
+};
 const settle: Step = { kind: 'wait', ms: PASTE_SETTLE_DELAY_MS };
-const pasteOf = (html: string): Step[] => [ctrlV, { kind: 'browserPastes', html }, settle];
+const pasteOf = (html: string): Step[] => [
+  ctrlV,
+  { kind: 'browserPastes', html },
+  settle,
+];
 
 function perform(page: Page, step: Step): void {
   switch (step.kind) {
     case 'shortcut':
-      page.document.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, ...step.init }));
+      page.document.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, ...step.init }),
+      );
       break;
     case 'browserPastes':
       page.pastebin.innerHTML = step.html;
@@ -50,21 +65,33 @@ function perform(page: Page, step: Step): void {
       page.output.setSelectionRange(step.start, step.end ?? step.start);
       break;
     case 'type':
-      page.output.setRangeText(step.text, page.output.selectionStart, page.output.selectionEnd, 'end');
+      page.output.setRangeText(
+        step.text,
+        page.output.selectionStart,
+        page.output.selectionEnd,
+        'end',
+      );
       page.output.dispatchEvent(new Event('input', { bubbles: true }));
       break;
   }
   flush();
 }
 
-const isShown = (element: HTMLElement) => element.ownerDocument.defaultView!.getComputedStyle(element).display !== 'none';
+const isShown = (element: HTMLElement) =>
+  element.ownerDocument.defaultView!.getComputedStyle(element).display !==
+  'none';
 
 function observe(page: Page) {
   const active = page.document.activeElement;
   return {
     instructionsShown: isShown(page.info),
     outputShown: isShown(page.wrapper),
-    focus: active === page.output ? 'output' : active === page.pastebin ? 'pastebin' : 'elsewhere',
+    focus:
+      active === page.output
+        ? 'output'
+        : active === page.pastebin
+          ? 'pastebin'
+          : 'elsewhere',
     markdown: page.output.value,
     selection: [page.output.selectionStart, page.output.selectionEnd],
   };
@@ -74,27 +101,70 @@ function mountNewApp(): Page {
   localStorage.setItem(PUNCTUATION_STORAGE_KEY, 'ascii');
   const { container } = render(() => <App />);
   flush();
-  const $ = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
-  return { document, info: $('#info'), wrapper: $('#wrapper'), output: $('#output'), pastebin: $('#pastebin') };
+  const $ = <T extends HTMLElement>(selector: string) =>
+    container.querySelector(selector) as T;
+  return {
+    document,
+    info: $('#info'),
+    wrapper: $('#wrapper'),
+    output: $('#output'),
+    pastebin: $('#pastebin'),
+  };
 }
 
 const journeys: Record<string, Step[]> = {
   'initial page': [],
   'pressing Ctrl+V': [ctrlV],
   'pressing ⌘+V': [cmdV],
-  'pressing Ctrl+Shift+V': [{ kind: 'shortcut', init: { key: 'V', keyCode: 86, which: 86, ctrlKey: true, shiftKey: true } }],
-  'pressing V alone': [{ kind: 'shortcut', init: { key: 'v', keyCode: 86, which: 86 } }],
-  'pressing Ctrl+C': [{ kind: 'shortcut', init: { key: 'c', keyCode: 67, which: 67, ctrlKey: true } }],
-  'paste, before the conversion delay elapses': [ctrlV, { kind: 'browserPastes', html: '<b>x</b>' }, { kind: 'wait', ms: PASTE_SETTLE_DELAY_MS - 1 }],
-  'a single paste': pasteOf('<h1>Title</h1><p>Some <em>rich</em> text with a <a href="http://x.com">link</a>.</p>'),
+  'pressing Ctrl+Shift+V': [
+    {
+      kind: 'shortcut',
+      init: { key: 'V', keyCode: 86, which: 86, ctrlKey: true, shiftKey: true },
+    },
+  ],
+  'pressing V alone': [
+    { kind: 'shortcut', init: { key: 'v', keyCode: 86, which: 86 } },
+  ],
+  'pressing Ctrl+C': [
+    {
+      kind: 'shortcut',
+      init: { key: 'c', keyCode: 67, which: 67, ctrlKey: true },
+    },
+  ],
+  'paste, before the conversion delay elapses': [
+    ctrlV,
+    { kind: 'browserPastes', html: '<b>x</b>' },
+    { kind: 'wait', ms: PASTE_SETTLE_DELAY_MS - 1 },
+  ],
+  'a single paste': pasteOf(
+    '<h1>Title</h1><p>Some <em>rich</em> text with a <a href="http://x.com">link</a>.</p>',
+  ),
   'a paste of a list and a table': pasteOf(
     '<ul><li>one</li><li>two<ol><li>a</li></ol></li></ul><table><thead><tr><th>A</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>',
   ),
-  'pasting twice replaces the output': [...pasteOf('<p>first</p>'), ...pasteOf('<p>second</p>')],
-  'pressing Ctrl+V again hides the previous output': [...pasteOf('<p>first</p>'), ctrlV],
-  'pasting at the caret': [...pasteOf('<p>alpha omega</p>'), { kind: 'select', start: 6 }, ...pasteOf('<b>beta</b> ')],
-  'pasting at the end': [...pasteOf('<p>start</p>'), { kind: 'select', start: 5 }, ...pasteOf('<p>end</p>')],
-  'pasting over a selection': [...pasteOf('<p>keep this keep</p>'), { kind: 'select', start: 5, end: 9 }, ...pasteOf('<i>that</i>')],
+  'pasting twice replaces the output': [
+    ...pasteOf('<p>first</p>'),
+    ...pasteOf('<p>second</p>'),
+  ],
+  'pressing Ctrl+V again hides the previous output': [
+    ...pasteOf('<p>first</p>'),
+    ctrlV,
+  ],
+  'pasting at the caret': [
+    ...pasteOf('<p>alpha omega</p>'),
+    { kind: 'select', start: 6 },
+    ...pasteOf('<b>beta</b> '),
+  ],
+  'pasting at the end': [
+    ...pasteOf('<p>start</p>'),
+    { kind: 'select', start: 5 },
+    ...pasteOf('<p>end</p>'),
+  ],
+  'pasting over a selection': [
+    ...pasteOf('<p>keep this keep</p>'),
+    { kind: 'select', start: 5, end: 9 },
+    ...pasteOf('<i>that</i>'),
+  ],
   'pasting after editing': [
     ...pasteOf('<p>one</p>'),
     { kind: 'select', start: 3 },
@@ -144,9 +214,12 @@ describe('the new app behaves like the original page', () => {
 
       const actual = record(mountNewApp(), steps);
       actual.forEach((state, index) => {
-        expect(state, index === 0 ? 'before any step' : `after step ${index} (${steps[index - 1]!.kind})`).toEqual(
-          expected[index],
-        );
+        expect(
+          state,
+          index === 0
+            ? 'before any step'
+            : `after step ${index} (${steps[index - 1]!.kind})`,
+        ).toEqual(expected[index]);
       });
     });
   }

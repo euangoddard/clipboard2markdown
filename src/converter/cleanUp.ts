@@ -50,7 +50,16 @@ const LAYOUT_CLEAN_UP: Replacements = [
  * up into blank lines, runs of blank lines are collapsed, the document is
  * trimmed, and typographic punctuation is written as `punctuation` says.
  */
-export function cleanUpMarkdown(markdown: string, punctuation: Punctuation): string {
-  const replacements = punctuation === 'ascii' ? [...ASCII_PUNCTUATION, ...LAYOUT_CLEAN_UP] : LAYOUT_CLEAN_UP;
-  return replacements.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), markdown);
+export function cleanUpMarkdown(
+  markdown: string,
+  punctuation: Punctuation,
+): string {
+  const replacements =
+    punctuation === 'ascii'
+      ? [...ASCII_PUNCTUATION, ...LAYOUT_CLEAN_UP]
+      : LAYOUT_CLEAN_UP;
+  return replacements.reduce(
+    (text, [pattern, replacement]) => text.replace(pattern, replacement),
+    markdown,
+  );
 }

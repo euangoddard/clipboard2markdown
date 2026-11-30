@@ -11,7 +11,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@solidjs/web": "^2.0.4",
@@ -28,6 +30,7 @@
     "@testing-library/user-event": "^14.6.13",
     "@types/turndown": "^5.0.6",
     "jsdom": "^31.0.1",
+    "prettier": "^3.10.1",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"
