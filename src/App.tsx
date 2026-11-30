@@ -1,6 +1,7 @@
 import { createMemo, createSignal, flush, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { htmlToMarkdown, type Punctuation } from './converter';
+import { clipboardHtml } from './clipboardHtml';
 import { insertText } from './insertText';
 import { isPasteShortcut } from './pasteShortcut';
 import { Logo } from './Logo';
@@ -60,16 +61,31 @@ export function App(props: AppProps): JSX.Element {
       setPhase('pasting');
       flush();
     };
+    // A paste that didn't start with Ctrl+V / ⌘+V (the browser's Edit menu or
+    // context menu, middle-click on Linux, ChromeOS clipboard history) lands
+    // wherever the focus is instead. Convert it from the clipboard data.
+    const onDocumentPaste = (event: ClipboardEvent) => {
+      const target = event.target instanceof Node ? event.target : null;
+      if (pastebin.contains(target) || pasteArea.contains(target)) return;
+      const html = clipboardHtml(event.clipboardData);
+      if (html === undefined) return;
+      event.preventDefault();
+      convertPaste(html);
+      output.focus();
+      output.select();
+    };
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('paste', onDocumentPaste);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('paste', onDocumentPaste);
       timers.forEach(clearTimeout);
     };
   });
 
-  const convertPaste = (pasteTarget: HTMLElement) => {
+  const convertPaste = (html: string) => {
     const convert = props.convert ?? htmlToMarkdown;
-    insertText(output, convert(pasteTarget.innerHTML, punctuation()));
+    insertText(output, convert(html, punctuation()));
     setMarkdown(output.value);
     setPhase('result');
     flush(); // reveal the output before focusing or selecting it
@@ -77,7 +93,7 @@ export function App(props: AppProps): JSX.Element {
 
   const onPaste = () => {
     later(() => {
-      convertPaste(pastebin);
+      convertPaste(pastebin.innerHTML);
       output.focus();
       output.select();
     }, PASTE_SETTLE_DELAY_MS);
@@ -87,7 +103,7 @@ export function App(props: AppProps): JSX.Element {
   // keyboard over the result, so the output is selected without focus.
   const onPasteAreaPaste = () => {
     later(() => {
-      convertPaste(pasteArea);
+      convertPaste(pasteArea.innerHTML);
       pasteArea.innerHTML = '';
       pasteArea.blur();
       output.setSelectionRange(0, output.value.length);
